@@ -1,0 +1,172 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+
+public class ATMGUI {
+    private JFrame loginFrame, atmFrame;
+    private JTextField userIdField;
+    private JPasswordField pinField;
+    private JTextArea transactionArea;
+    private double balance = 1000.00;
+    private ArrayList<String> transactions = new ArrayList<>();
+    private String currentUser = "";
+
+    // Sample login credentials
+    private final String VALID_USER = "user123";
+    private final String VALID_PIN = "1234";
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new ATMGUI().createLoginGUI());
+    }
+
+    // Login Window
+    private void createLoginGUI() {
+        loginFrame = new JFrame("ATM Login");
+        loginFrame.setSize(300, 200);
+        loginFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        loginFrame.setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new GridLayout(3, 2, 5, 5));
+        panel.add(new JLabel("User ID:"));
+        userIdField = new JTextField();
+        panel.add(userIdField);
+
+        panel.add(new JLabel("PIN:"));
+        pinField = new JPasswordField();
+        panel.add(pinField);
+
+        JButton loginBtn = new JButton("Login");
+        panel.add(loginBtn);
+
+        JButton quitBtn = new JButton("Quit");
+        panel.add(quitBtn);
+
+        loginFrame.add(panel);
+        loginFrame.setVisible(true);
+
+        loginBtn.addActionListener(e -> {
+            String userId = userIdField.getText();
+            String pin = new String(pinField.getPassword());
+            if (userId.equals(VALID_USER) && pin.equals(VALID_PIN)) {
+                currentUser = userId;
+                loginFrame.dispose();
+                createATMGUI();
+            } else {
+                JOptionPane.showMessageDialog(loginFrame, "Invalid User ID or PIN", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        quitBtn.addActionListener(e -> System.exit(0));
+    }
+
+    // ATM Menu Window
+    private void createATMGUI() {
+        atmFrame = new JFrame("ATM - Welcome " + currentUser);
+        atmFrame.setSize(500, 400);
+        atmFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        atmFrame.setLocationRelativeTo(null);
+
+        JPanel btnPanel = new JPanel(new GridLayout(5, 1, 10, 10));
+
+        JButton historyBtn = new JButton("Transaction History");
+        JButton withdrawBtn = new JButton("Withdraw");
+        JButton depositBtn = new JButton("Deposit");
+        JButton transferBtn = new JButton("Transfer");
+        JButton quitBtn = new JButton("Quit");
+
+        btnPanel.add(historyBtn);
+        btnPanel.add(withdrawBtn);
+        btnPanel.add(depositBtn);
+        btnPanel.add(transferBtn);
+        btnPanel.add(quitBtn);
+
+        transactionArea = new JTextArea();
+        transactionArea.setEditable(false);
+        JScrollPane scrollPane = new JScrollPane(transactionArea);
+
+        atmFrame.setLayout(new BorderLayout(10, 10));
+        atmFrame.add(btnPanel, BorderLayout.WEST);
+        atmFrame.add(scrollPane, BorderLayout.CENTER);
+
+        atmFrame.setVisible(true);
+
+        // Button Actions
+        historyBtn.addActionListener(e -> showTransactionHistory());
+        withdrawBtn.addActionListener(e -> withdrawMoney());
+        depositBtn.addActionListener(e -> depositMoney());
+        transferBtn.addActionListener(e -> transferMoney());
+        quitBtn.addActionListener(e -> System.exit(0));
+    }
+
+    // Transaction History
+    private void showTransactionHistory() {
+        if (transactions.isEmpty()) {
+            transactionArea.setText("No transactions yet.");
+        } else {
+            StringBuilder sb = new StringBuilder("Transaction History:\n");
+            for (String t : transactions) {
+                sb.append(t).append("\n");
+            }
+            transactionArea.setText(sb.toString());
+        }
+    }
+
+    // Withdraw
+    private void withdrawMoney() {
+        String amountStr = JOptionPane.showInputDialog(atmFrame, "Enter amount to withdraw:");
+        if (amountStr != null) {
+            try {
+                double amount = Double.parseDouble(amountStr);
+                if (amount > 0 && amount <= balance) {
+                    balance -= amount;
+                    transactions.add("Withdraw: ₹" + amount);
+                    JOptionPane.showMessageDialog(atmFrame, "Withdrawal successful!");
+                } else {
+                    JOptionPane.showMessageDialog(atmFrame, "Invalid amount or insufficient balance.", "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(atmFrame, "Invalid amount entered.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    // Deposit
+    private void depositMoney() {
+        String amountStr = JOptionPane.showInputDialog(atmFrame, "Enter amount to deposit:");
+        if (amountStr != null) {
+            try {
+                double amount = Double.parseDouble(amountStr);
+                if (amount > 0) {
+                    balance += amount;
+                    transactions.add("Deposit: ₹" + amount);
+                    JOptionPane.showMessageDialog(atmFrame, "Deposit successful!");
+                } else {
+                    JOptionPane.showMessageDialog(atmFrame, "Invalid amount.", "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(atmFrame, "Invalid amount entered.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    // Transfer
+    private void transferMoney() {
+        String receiver = JOptionPane.showInputDialog(atmFrame, "Enter receiver account number:");
+        String amountStr = JOptionPane.showInputDialog(atmFrame, "Enter amount to transfer:");
+        if (receiver != null && amountStr != null) {
+            try {
+                double amount = Double.parseDouble(amountStr);
+                if (amount > 0 && amount <= balance) {
+                    balance -= amount;
+                    transactions.add("Transfer: ₹" + amount + " to " + receiver);
+                    JOptionPane.showMessageDialog(atmFrame, "Transfer successful to account: " + receiver);
+                } else {
+                    JOptionPane.showMessageDialog(atmFrame, "Invalid amount or insufficient balance.", "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(atmFrame, "Invalid amount entered.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+}
